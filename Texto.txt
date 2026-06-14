@@ -1,0 +1,6 @@
+vinnicius
+internet
+['valor 1', 'valor 2']
+['valor 1', 'valor 2', 15]
+['valor 1', 'valor 2', 15, True]
+['valor 1', 'valor 2', 15, True]
