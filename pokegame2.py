@@ -1,23 +1,3 @@
-def calculate_hp(pokemon):
-    iv = 0
-    ev = 0
-    print(((2 * pokedex[pokemon.race]['hp'] + iv + (ev/4)) * pokemon.level / 100) + pokemon.level + 10)
-def calculate_stats(pokemon, stat):
-    iv = 0
-    ev = 0
-
-    print(((2 * pokedex[pokemon.race][stat] + iv + (ev/4)) * pokemon.level / 100) + 5)
-
-pokedex = {
-    'venusaur' : {
-        "hp" : 80,
-        "attack" : 82,
-        "defense" : 83,
-        "spattack" : 100,
-        "spdefense" : 100,
-        "speed" : 80,
-        }
-}
 class Pokemon: #alive
     def __init__(self):
         self.race = "venusaur"
@@ -56,7 +36,7 @@ class Pokemon: #alive
                 move = self.moves[index]
 
                 return move
-        
+        #criar um def learn que armazena dentro da classe as informações apenas dos moves usados pelo pokemon
     def attack(self, rival, move):
         move_power = moves[move]
 
@@ -64,6 +44,40 @@ class Pokemon: #alive
 
         rival.stats["hp"] -= attack_power
         print(attack_power)
+
+def calculate_hp(pokemon, level):
+    iv = 0
+    ev = 0
+
+    hp = ((2 * pokedex[pokemon.race]['hp'] + iv + (ev/4)) * level / 100) + pokemon.level + 10
+    print(hp)
+    return hp
+
+def calculate_stats(pokemon, level, stat):
+    iv = 0
+    ev = 0
+
+    stat = ((2 * pokedex[pokemon.race][stat] + iv + (ev/4)) * level / 100) + 5
+    print(stat)
+    return stat
+
+def update_stats(pokemon, level):
+    pokemon.stats['hp'] = calculate_hp(pokemon, level)
+    print(f'hp = {pokemon.stats['hp']}') #pq tá dando none?
+    for key, value in pokemon.stats.items():
+        pokemon.stats[key] = calculate_stats(pokemon, level, key)
+        print(f'{key} = {pokemon.stats[key]}') #pq tá dando none?
+
+pokedex = {
+    'venusaur' : {
+        "hp" : 80,
+        "attack" : 82,
+        "defense" : 83,
+        "spattack" : 100,
+        "spdefense" : 100,
+        "speed" : 80,
+        }
+}
 
 moves = {
     "quick attack" : 50,
@@ -105,8 +119,4 @@ def battle(pokemon1, pokemon2):
 
 
 #battle(red, ash)
-
-calculate_hp(ash)
-
-for key, value in ash.stats.items():
-    calculate_stats(ash, key)
+update_stats(ash, 80)
