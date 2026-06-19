@@ -120,3 +120,5 @@ def battle(pokemon1, pokemon2):
 
 #battle(red, ash)
 update_stats(ash, 80)
+
+print('teste')
