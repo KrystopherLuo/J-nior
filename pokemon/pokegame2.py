@@ -1,11 +1,15 @@
 import random
 import csv
 
+from trash import pokemon
+
 #Eu quero que os npc possam dar um request no player e que sejam tratados como trainers.
 #preciso criar um sistema pra batalhas wild e captura de pokemon wild.
 #preciso ajustar o bagulho da race, pqp.
 #tá dando alguns erros porque a pokedex é global
 #adicionar um pop no selectable quando um pokemon morre.
+#vou mudar toda a arquitetura do swap e do time pra transformar em uma lista.
+#talevz pra programar os moves e habilidades eu tenha que colocar pra cada um um parâmetro "posmove" "posstart" "posdead" que todos tenham mas nem todos usem
 
 pokedex = []
 
@@ -66,16 +70,10 @@ class Game:
 class Trainer:
     def __init__(self, nick, battlecentral, pokemoncentral):
         self.nick = nick
-        self.team = {
-            "slot1" : '',
-            "slot2" : '',
-            "slot3" : '',
-            "slot4" : '',
-            "slot5" : '',
-            "slot6" : '',
+        self.team = []
 
-        }
 
+        
         self.battle_central = battlecentral
         self.pokemon_central = pokemoncentral
 
@@ -83,13 +81,6 @@ class Trainer:
 
         self.npc_battle_requests = []
 
-    def get_team(self,):
-        team = []
-        for i in range(1, 7):
-            pokemon = self.team["slot" + str(i)]
-            if isinstance(pokemon, Pokemon):
-                team.append(pokemon)
-        return team
     def battle_request(self, challenger): 
         response = input("você aceita o pedido de batalha? Se sim, digite 1, se não, digite 0.")
 
@@ -119,30 +110,40 @@ class Trainer:
 
     def receive_pokemon(self, pokemon): #pokemon tem que ser um membro da classe pokemon
         pokemon.refresh_stats() #aí todo o bagulho de raça tem que acontecer dentro desse refresh que vai servir tanto pra curar quanto pra atualizar. E o stat de hp tem que guardar o max e o atual.
- 
-        verifiedslot = 1
-        while not verifiedslot == 7:
-            checkingslot = "slot" + str(verifiedslot)
-            if not self.team[checkingslot]:
-                self.team[checkingslot] = pokemon
-                return
-            verifiedslot += 1
 
-    def swap_pokemon(self): #tem que já ter sido verificado se tem alguém vivo, na verdade vou mudar. 
-        choisable_pokemon = []
-        for pokemon in self.get_team(): #tenho que tirar esse getteam depois
-            if pokemon.isalive():
-                choisable_pokemon.append(pokemon)
-        if not choisable_pokemon == []:
-            for pokemon in choisable_pokemon:
-                print(pokemon.race)
-            choised_index = int(input("Treinador, escolha o número de um dos pokemons vivo do seu time descritos acima.")) #depois coloco tratamento
-            choised_pokemon = choisable_pokemon[choised_index-1]
-            return choised_pokemon, True
-        else:
-            return None, False
+        self.team.append(pokemon)
+
+        pkteamindex = len(self.team)
+
+        self.team[pkteamindex-1].teamindex = pkteamindex
+
+        print(self.team)
+
+
+
+    def swap_pokemon(self, slot1, slot2): #slot1 e 2 tem que ser números de 1 a 6
             
-        print
+        if 0 < slot1 <= 6 and 0 < slot2 <= 6: #arrumar o tratamento dos slots.
+                
+            slot1pk = self.team[slot1-1]
+            slot2pk = self.team[slot2-1]
+
+            slot1pk.teamindex = slot2
+            slot2pk.teamindex = slot1 #tem que fazer o pk saber o index e trocar a arquitetura antiga de dict
+
+            self.team[slot1-1] = slot2pk
+            self.team[slot2-1] = slot1pk
+
+    def isalive(self):
+        alivepk = 0
+        for pokemon in self.team:
+            if pokemon.stats["hp"] >=0:
+                alivepk +=1
+
+        if alivepk > 0:
+            return True, alivepk
+        else:
+            return False, alivepk
 
     def wild_battle(self, zone):
         self.battle_challenge(battlecentral.create_wild_battle) #colocar esse battlecentral como variável da classe do trainer
@@ -155,29 +156,42 @@ class BattleCentral:
     def battle(self, player1, player2):
         response = player2.battle_request(player1)
         if response:
+            #o problema é que aqui ele cria uma cópia, e não se refere a esse item do player.
 
-            player1_battlepk = player1.team["slot1"]
-            player2_battlepk = player2.team["slot1"]
 
             print("=======Batalha aceita.=======")
 
+            for player in (player1, player2):
+                print()
+                for pokemon in player.team:
+                    print(f"pokemon raceid: {pokemon.raceid}, pokemon teamindex: {pokemon.teamindex}, pokemon stats: {pokemon.stats}.")
+
+                
+
             while True:
-            
-                player1_move = player1.select_attack(player1_battlepk)
-                player2_move = player2.select_attack(player2_battlepk) #colocar script da batalha
+                print("=====Início do turno=====")
 
-                if player2_battlepk.stats["speed"] > player1_battlepk.stats["speed"]:
-                    self.attack(player2_battlepk, player1_battlepk, player2_move)
-                    print(player1_battlepk.stats["hp"])
+                print(player1.team[0].stats["hp"])
+                print(player2.team[0].stats["hp"])
 
-                    if self.deathprotocol(player1, player1_battlepk, player2):
+                print(pokedex[player1.team[0].raceid])
+                print(pokedex[player2.team[0].raceid])
+
+                player1_move = player1.select_attack(player1.team[0])
+                player2_move = player2.select_attack(player2.team[0]) #colocar script da batalha
+
+                if player2.team[0].stats["speed"] > player1.team[0].stats["speed"]:
+                    self.attack(player2.team[0], player1.team[0], player2_move)
+                    print(player1.team[0].stats["hp"])
+
+                    if self.deathprotocol(player1, player1.team[0], player2):
                         self.end_battle(player2)
                         break
                 else:
-                    self.attack(player1_battlepk, player2_battlepk, player1_move)
-                    print(player2_battlepk.stats["hp"])
+                    self.attack(player1.team[0], player2.team[0], player1_move)
+                    print(player2.team[0].stats["hp"])
 
-                    if self.deathprotocol(player2, player2_battlepk, player1):
+                    if self.deathprotocol(player2, player2.team[0], player1):
                         self.end_battle(player1)
                         break
 
@@ -187,14 +201,30 @@ class BattleCentral:
     def deathprotocol(self, chekingplayer, chekingpokemon_slot, possiblewinner): #o death protocol funciona pra verificar se o pokemon em batalha morreu e, se sim, requisitar uma troca e encerrar a batalha se estiver todo mundo morto.
         if not chekingpokemon_slot.isalive(): #trocar player1 por verificado e atacante
 
-            swap_tuple = chekingplayer.swap_pokemon()
-            if swap_tuple[1]: #ou seja, se tinha alguém pra trocar
-                chekingpokemon_slot = swap_tuple[0]
-                return False
-            else: #se não tinha alguém pra trocar
-                self.end_battle(possiblewinner) #decreta a vitória do possiblewinner. o end battle tem que fazer alguma coisa e eu preciso colocar algum segundo pokemon aqui também.
-                return True #o retorno é sobre se a batalha finalizou.
-            return False
+            if chekingplayer.isalive()[0]:
+
+                for pokemon in chekingplayer.team:
+                    print(f"pokemon raceid: {chekingpokemon_slot.raceid}, pokemon teamindex: {'depois eu coloco'}, pokemon hp: {pokemon.stats["hp"]}")
+
+                while True:
+                    try:
+                        choised = int(input("escolha o número de um pokemon no seu time pra ser trocado."))
+                        break
+                    except ValueError:
+                        print("blablabla")
+
+                while not chekingplayer.team[choised - 1].stats["hp"] > 0:
+                    choised = input("escolha o número de um pokemon no seu time pra ser trocado.")
+
+                chekingplayer.swap_pokemon(1, choised)
+
+                return False #a partida não acabou
+            else:
+                self.end_battle(possiblewinner) #talvez depois seja melhor colocar a verificação de batalha acabada no while depois
+                return True #a partida acabou
+        else:
+            return False #a partida não acabou
+            
 
     def attack(self, attacker, rival, move): #não sei se o ideal é isso estar aqui ou no battlemanager.
         move_power = moves[move] #eu deveria mudar o nome desse dict pra "moves_powerS"
@@ -203,10 +233,6 @@ class BattleCentral:
         
         rival.stats["hp"] -= attack_power
         print(attack_power)
-
-    def isdead(self):
-        pass
-
             #if challenger.pokemon #como se referir ao pokemon que está na batalha?
 
 class PokemonCentral:
@@ -235,7 +261,9 @@ class Pokemon: #alive
         self.race = "venusaur"
         self.raceid = raceid-1 #lembrando que aqui tamo subtraindo 1 pra usar na table sem estresse.
 
-        self.level = 80
+        self.level = level
+
+        self.teamindex = 0
 
         self.iswild = iswild
 
@@ -249,12 +277,12 @@ class Pokemon: #alive
         }
 
         self.iv = {
-            "hp" : 31,
-            "attack" : 31, 
-            "defense" : 31,
-            "spattack" : 31,
-            "spdefense" : 31,
-            "speed" : 31,
+            "hp" : iv[0],
+            "attack" : iv[1], 
+            "defense" : iv[2],
+            "spattack" : iv[3],
+            "spdefense" : iv[4],
+            "speed" : iv[5],
         }
         self.ev = {
             "hp" : 255,
