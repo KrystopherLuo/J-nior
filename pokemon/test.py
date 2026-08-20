@@ -1,21 +1,41 @@
-import csv
+import pyperclip
 
-pokedex = {}
+minha_variavel = "Texto que vai para o clipboard"
+pyperclip.copy(minha_variavel)
 
-with open("gen01.csv", encoding="utf-8") as arquivo:
-    leitor = csv.DictReader(arquivo)
+#import csv
 
-    print(leitor.fieldnames)
+#pokedex = {}
 
-    for item in leitor:
-        pokedex[item["name"]] = item
+#with open("gen01.csv", encoding="utf-8") as arquivo:
+#leitor = csv.DictReader(arquivo)
 
-print(pokedex)
+#print(leitor.fieldnames)
 
-team = ['', "a", '', '', '', '', ]
+#for item in leitor:
+    #pokedex[item["name"]] = item
 
-print(team)
+    #print(pokedex)
 
-team[7] = "b"
+    #team = ['', "a", '', '', '', '', ]
 
-print(team)
+    #print(team)
+
+    #a = True
+    #a = a*0
+
+    #if a:
+    #print(f"True em a: {a}")
+    #else:
+    #print(f"False em a: {a}")
+starts = ('1.', "2.")
+letters = ["qq", "cc", "aaaa"]
+ending = ".top"
+
+for start in starts:
+    for letter in letters:
+        for i in range(9999):
+            link = start + letter + str(i) +ending
+            print (link)
+            pyperclip.copy(link)
+            input("terminado?")
