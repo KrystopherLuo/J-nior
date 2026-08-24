@@ -19,11 +19,9 @@ class Trainer:
     def battle_challenge(self, challenged):
         self.battle_central.battle(self, challenged)
 
-    def select_attack(self, pokemon): 
-        #idealmente o pokemon é o que tá em battle e quem garante é o battle.py, 
-        # não controlo aqui pra poder usar essa função pra o negócio de esquecer e aprender.
-
-        return self.choice(pokemon)
+    def choice_move(self, pokemon): 
+        selected = random.choice(pokemon.moves)
+        return selected
 
     def battle_request(self):      
         return self.respond_request()
@@ -51,6 +49,9 @@ class Trainer:
                 if not isinstance(pkorraceid, Pokemon):
                     print("erro em receive_pokemon do arquivo trainer.py.")
                     break
+
+    def get_firstpk(self):
+        return self.team[0]
 
         
 

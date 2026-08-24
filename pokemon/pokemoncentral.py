@@ -279,14 +279,14 @@ class PokemonCentral:
             },
         }
         
-    def create_random(self): #completamente aleatório, quero colocar parâmetros opcionais.
-        dex_number = random.random(1,151)
+    def create_random_params(self): #completamente aleatório, quero colocar parâmetros opcionais.
+        dex_number = random.randint(1,151)
 
         wild_race = pokedex.import_race(dex_number)
-        wild_level = random.random(1, 100)
+        wild_level = random.randint(1, 100)
         wild_iv = [] 
         for i in range(6): 
-            wild_iv.append(random.random(0, 31))
+            wild_iv.append(random.randint(0, 31))
         wild_ev = []
         for i in range(6): 
             wild_ev.append(0)
@@ -315,6 +315,9 @@ class PokemonCentral:
     def create_pk(self, raceid, level, iv, ev, nature): #utilitário para criar pokemon.
         if self.verify_pk(raceid, level, iv, ev, nature):
             return Pokemon(raceid, level, iv, ev, nature)
+
+    def create_random_pk(self):
+        return self.create_pk(*self.create_random_params)
 
 
 

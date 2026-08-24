@@ -4,10 +4,10 @@ from pokemoncentral import PokemonCentral #esses vão permancer, deixei até sep
 #from IA_controlers.randomNPC import IAGenericController
 #from playercontroller import PlayerController
 
-from trainer import Trainer
+#from trainer import Trainer
 from trainer import Player
 from trainer import NPC
-from pokemon import Pokemon #isso era pra sumir ao longo que as classes vão ficando independentes tipo o player convoca os pokemon
+#from pokemon import Pokemon #isso era pra sumir ao longo que as classes vão ficando independentes tipo o player convoca os pokemon
 
 import random
 import csv
@@ -35,12 +35,17 @@ class Game:
 
     #        return self.active_players[nick]
 
+    def wild(self, player):
+        #input escola sua zona e blablabla, talvez o player devesse ficar aqui.
+        
+        self.battlecentral.battle(player, self.pokemoncentral.create_random_pk()) #createrandom deveria receber a zone
+
     def start(self): # o jogo tem que rodar aqui.
 
         player = Player("ash", self.battlecentral, self.pokemoncentral) #o jogo é pra ser singleplayer, sei nem porque adicionei coisa de duelo, mas vai servir pra fazer os npc de qualquer forma.
         npc = NPC("gary", self.battlecentral, self.pokemoncentral)
 
-        player.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
+        player.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy") #esse sistema devia ficar em pokemoncentral.
         npc.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
 
         player.receive_pokemon(3, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
@@ -48,9 +53,24 @@ class Game:
 
         player.battle_challenge(npc)
 
-        commands = ["break", "wild"]
+        commands = ["quit", "wild", "npcbattle"]
         commands_functions = {
+            "wild" : self.wild(player)
         }
+
+
+
+        while True:
+            command = input("digite um comando")
+
+            if command in commands:
+                commands_functions[command]
+
+            elif command == "quit":
+                break
+            else:
+                print("comando inválido")
+
 
         #while True:
         #    command = player.command

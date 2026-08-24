@@ -44,33 +44,13 @@ class Pokemon: #alive
         }
 
         self.moves = ["quick attack", "tackle"]
-    def select_attack(self): #acho que isso é obsoleto agora.
+
+    def choice_move(self): #acho que isso é obsoleto agora.
 
         if self.iswild:
-            move_command = random.random(1, 2)
-        else:
-            move_command = input("coloque seu move ou o número do move: ")
+            move_command = random.choice(self.moves)
 
-        try:
-            move_command_int = int(move_command) 
-
-            if 0 < move_command_int <= 4:
-                move = self.moves[move_command_int - 1]
-
-                return move
-        except ValueError:
-            pass
-
-        if isinstance(move_command, str):
-            index = 0
-            for i in self.moves:
-                if i == move_command:
-                    break
-                index += 1
-            if not index == 4:
-                move = self.moves[index]
-
-                return move
+            return move_command
             
     def isalive(self):
         if self.stats["hp"] > 0:
@@ -78,8 +58,7 @@ class Pokemon: #alive
         else:
             return False
         
-    def battle_request(self, challenger):
-            #response = True
+    def battle_request(self):
         return True
     
     def calculate_hp(self): 
