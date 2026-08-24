@@ -1,13 +1,12 @@
-from ast import While
-
 from moves import moves
-from pokemon import Pokemon
+from pokemon import Pokemon #precisa importar o pokemon pra comparar se um item recebido é um pokemon realmente.
+
+import random
 
 class Trainer:
-    def __init__(self, nick, battlecentral, pokemoncentral, controller):
+    def __init__(self, nick, battlecentral, pokemoncentral):
         self.nick = nick
         self.team = []
-        self.controller = controller()
 
         
         self.battle_central = battlecentral
@@ -24,10 +23,10 @@ class Trainer:
         #idealmente o pokemon é o que tá em battle e quem garante é o battle.py, 
         # não controlo aqui pra poder usar essa função pra o negócio de esquecer e aprender.
 
-        return self.controller.choice(pokemon)
+        return self.choice(pokemon)
 
     def battle_request(self):      
-        return self.controller.respond_request()
+        return self.respond_request()
 
 
     def receive_pokemon(self, pokemon_or_raceid=None, level=None, iv=None, ev=None, nature=None): #pokemon tem que ser um membro da classe pokemon
@@ -68,18 +67,120 @@ class Trainer:
             self.team[slot1-1] = slot2pk
             self.team[slot2-1] = slot1pk
 
-    def isalive(self):
-        alivepk = 0
-        for pokemon in self.team:
-            if pokemon.stats["hp"] >=0:
-                alivepk +=1
+    # def battle_swap_pokemon(self): #o que vai ser trocado necessariamente é o primeiro e o segundo deixa ele escolher
+    #     for pokemon in self.team:
+    #         print(f"pokemon name: {pokemon.raceid}, pokemon teamindex: {pokemon.teamindex}, pokemon hp: {pokemon.stats["hp"]}") #depois eu troco o raceid por nick ou pelo nome da raça.
 
-        if alivepk > 0:
-            return True, alivepk
+    #     if self.isalive()[0]:
+
+    #         while True:
+    #             try:
+    #                 selected = self.swap_pokemon(self) #trocar isso pra ficar como responsabilidade do.
+    #                 if 1 <= selected <= 6:
+    #                     print(self.team[selected-1].raceid)
+    #                     if self.team[selected-1].isalive():
+    #                         self.swap_pokemon(1, selected)
+    #                         break
+    #                     else:
+    #                         print("erro, escolha um número referente a um pokemon vivo.")
+    #                 else:
+    #                     print("erro, escolha um número de 1 a 6 referente a um pokemon vivo.")
+
+    #             except ValueError:
+    #                 print("erro, escolha um número inteiro de 1 a 6 referente a um pokemon vivo.")
+
+
+
+    def isalive(self):
+        alivepk_quantity = 0
+        alivepk = []
+        for pokemon in self.team:
+            if pokemon.stats["hp"] > 0:
+                alivepk_quantity +=1
+                alivepk.append(pokemon)
+
+        if alivepk_quantity > 0:
+            return True, alivepk_quantity, alivepk
         else:
-            return False, alivepk
+            return False, alivepk_quantity, alivepk
 
     def wild_battle(self, zone):
         self.battle_challenge(self.battle_central.create_wild_battle) #colocar esse battlecentral como variável da classe do trainer
 
         #continuidade pro método de pc
+
+class Player(Trainer):
+    def __init__(self, nick, battlecentral, pokemoncentral):
+        super().__init__(nick, battlecentral, pokemoncentral)
+
+        self.money = 1000
+        self.triggers =  {
+
+        }
+    def choice_move(self, pokemon):
+
+        print(pokemon.moves)
+
+        selected_move = input("Digite o nome ou o número de um movimento do seu pokemon.")
+
+        if selected_move in pokemon.moves:
+            return selected_move
+        else:
+            while True:
+                try:
+                    selected_move_number = int(selected_move)
+                except ValueError:
+                        print("Escolha um número para seu movimento.")
+
+                if 0 < selected_move_number <= len(pokemon.moves): #de 1 a 4, quem controla isso é o appendmove e removemove do player.
+                    return pokemon.moves[selected_move_number-1]
+                else:
+                    print("Escolha um índice de movimento entre 1 e 4.")
+
+    def choice_pokemon(self): #retorna o index, não o pokemon
+
+        while True:
+            try:
+                selected = int(input("escolha um número do index de algum pokemon do seu time"))
+                if 1<= selected <= len(self.team):
+                    return selected
+            except ValueError:
+                print("escolha um número inteiro válido")
+
+    def choice_alive_pokemon(self):
+        if self.isalive()[0]:
+            while True:
+                choiced = self.choice_pokemon()
+                if self.team[choiced-1].stats["hp"] > 0:
+                    return choiced
+                else:
+                    print("erro, escolha um pokemon vivo.")
+
+    def respond_request(self):
+
+        response = input("você aceita o pedido de batalha? Se sim, digite 1, se não, digite 0.")
+        
+        if int(response) == 1:
+            return True
+        else: 
+            return False
+
+class NPC(Trainer):
+    def __init__(self, nick, battlecentral, pokemoncentral):
+        super().__init__(nick, battlecentral, pokemoncentral)
+        self.payment = 1000
+
+    def choice_move(self, pokemon):
+        selected = random.choice(pokemon.moves)
+        return selected
+
+    def choice_pokemon(self):
+        choiced = random.choice(self.team)
+        return choiced.teamindex
+
+    def choice_alive_pokemon(self):
+        choiced = random.choice(self.isalive()[2])
+        return choiced.teamindex
+
+    def respond_request(self):
+        return True

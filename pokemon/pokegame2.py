@@ -1,10 +1,12 @@
 from battle import BattleCentral
-import playercontroller
 from pokemoncentral import PokemonCentral #esses vão permancer, deixei até separado.
-from IA_controlers.randomNPC import IAGenericController
-from playercontroller import PlayerController
+
+#from IA_controlers.randomNPC import IAGenericController
+#from playercontroller import PlayerController
 
 from trainer import Trainer
+from trainer import Player
+from trainer import NPC
 from pokemon import Pokemon #isso era pra sumir ao longo que as classes vão ficando independentes tipo o player convoca os pokemon
 
 import random
@@ -21,24 +23,22 @@ class Game:
         self.gamerules = {
 
         }
-        self.active_players = {
 
-        }
         self.battlecentral = BattleCentral()
         self.pokemoncentral = PokemonCentral()
 
-    def create_trainer(self, nick, controller): #starter
-        if not nick in self.active_players:
-            self.active_players[nick] = Trainer(nick, self.battlecentral, self.pokemoncentral, controller)
+    #def create_trainer(self, nick, controller): #starter
+    #    if not nick in self.active_players:
+    #        self.active_players[nick] = Trainer(nick, self.battlecentral, self.pokemoncentral, controller)
 
-            #player.select_starter()
+    #        #player.select_starter()
 
-            return self.active_players[nick]
+    #        return self.active_players[nick]
 
     def start(self): # o jogo tem que rodar aqui.
 
-        player = self.create_trainer("ash", PlayerController) #o jogo é pra ser singleplayer, sei nem porque adicionei coisa de duelo, mas vai servir pra fazer os npc de qualquer forma.
-        npc = self.create_trainer("gary", IAGenericController)
+        player = Player("ash", self.battlecentral, self.pokemoncentral) #o jogo é pra ser singleplayer, sei nem porque adicionei coisa de duelo, mas vai servir pra fazer os npc de qualquer forma.
+        npc = NPC("gary", self.battlecentral, self.pokemoncentral)
 
         player.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
         npc.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")

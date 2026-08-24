@@ -22,4 +22,4 @@ class Pokedex:
 
 pokedex = Pokedex()
 
-pokedex.start
+pokedex.start()

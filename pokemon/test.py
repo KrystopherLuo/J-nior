@@ -28,14 +28,15 @@ pyperclip.copy(minha_variavel)
     #print(f"True em a: {a}")
     #else:
     #print(f"False em a: {a}")
-starts = ('1.', "2.")
-letters = ["qq", "cc", "aaaa"]
-ending = ".top"
+a = ["1"]
+b = a
 
-for start in starts:
-    for letter in letters:
-        for i in range(9999):
-            link = start + letter + str(i) +ending
-            print (link)
-            pyperclip.copy(link)
-            input("terminado?")
+print(b)
+a.append("2")
+print(b)
+
+var1 = ("A", "B")
+
+for i in range(2):
+    print (f"{var1[0]} bateu em {var1[1]}")
+    var1 = (var1[1], var1[0])

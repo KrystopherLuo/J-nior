@@ -6,8 +6,9 @@ import random
 
 class Pokemon: #alive
     def __init__(self, raceid, level, iv, ev, nature): #moves eu coloco depois, no momento só tackle e quick attack pra todo mundo
-        self.race = "venusaur"
-        self.raceid = raceid-1 #lembrando que aqui tamo subtraindo 1 pra usar na table sem estresse.
+
+        self.race_name = pokedex.pokedex[raceid-1]["name"]
+        self.raceid = raceid-1 #lembrando que aqui tamo subtraindo 1 pra usar na table sem estresse. Na verdade eu acho que tá dando erro nisso, não era pra subtrair.
 
         self.level = level
 
@@ -81,7 +82,7 @@ class Pokemon: #alive
             #response = True
         return True
     
-    def calculate_hp(self):
+    def calculate_hp(self): 
 
         hp = ((2 * int(pokedex.import_race(self.raceid)['hp']) + self.iv["hp"] + (self.ev["hp"]/4)) * self.level / 100) + self.level + 10
         #posso temporariamente carregar toda a pokedex ou posso criar uma função get pra isso.
@@ -92,7 +93,7 @@ class Pokemon: #alive
         print(stat)
         return stat
 
-    def update_stats(self):
+    def update_stats(self): #isso não deveria estar na dex? Depois eu vejo.
 
         naturesinfo = {
             "hardy": {

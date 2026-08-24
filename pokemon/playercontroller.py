@@ -21,6 +21,17 @@ class PlayerController:
                 else:
                     print("Escolha um índice de movimento entre 1 e 4.")
 
+    def swap_pokemon(self, trainer):
+
+        while True:
+            try:
+                selected = int(input("escolha um número do index de algum pokemon do seu time"))
+                if 1<= selected <= len(trainer.team):
+                    return selected
+            except ValueError:
+                print("escolha um número inteiro válido")
+        
+
     def respond_request(self):
 
         response = input("você aceita o pedido de batalha? Se sim, digite 1, se não, digite 0.")
