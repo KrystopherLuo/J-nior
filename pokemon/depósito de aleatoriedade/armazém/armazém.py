@@ -8,9 +8,6 @@ def battle(pokemon1, pokemon2): #acho que esse nome genérico não vai dar probl
             return False
         else:
             return True
-
-    def order_by_speed(p1, p2):
-        return (p1, p2) if p1.stats['speed'] >= p2.stats['speed'] else (p2, p1)
     
     def attack(attacker, rival, move):
         move_power = moves[move]

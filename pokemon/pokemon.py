@@ -10,6 +10,10 @@ class Pokemon: #alive
         self.race_name = pokedex.pokedex[raceid-1]["name"]
         self.raceid = raceid-1 #lembrando que aqui tamo subtraindo 1 pra usar na table sem estresse. Na verdade eu acho que tá dando erro nisso, não era pra subtrair.
 
+        self.owner_name = "wild"
+        self.nick = self.owner_name + " " + self.race_name
+        self.catch_rate = 0.5
+
         self.level = level
 
         self.nature = nature
@@ -51,24 +55,31 @@ class Pokemon: #alive
             move_command = random.choice(self.moves)
 
             return move_command
+
+    def choice_turn_action(self):
+        params = self.choice_move()
+        return ("attack", params)
             
     def isalive(self):
         if self.stats["hp"] > 0:
             return True
         else:
             return False
+
+    def able_to_battle(self):
+        return self.isalive()
         
     def battle_request(self):
         return True
     
     def calculate_hp(self): 
 
-        hp = ((2 * int(pokedex.import_race(self.raceid)['hp']) + self.iv["hp"] + (self.ev["hp"]/4)) * self.level / 100) + self.level + 10
+        hp = int(((2 * int(pokedex.import_race(self.raceid)['hp']) + self.iv["hp"] + (self.ev["hp"]/4)) * self.level / 100) + self.level + 10)
         #posso temporariamente carregar toda a pokedex ou posso criar uma função get pra isso.
         return hp
 
     def calculate_stats(self, stat):
-        stat = ((2 * int(pokedex.import_race(self.raceid)[stat]) + self.iv[stat] + (self.ev[stat]/4)) * self.level / 100) + 5
+        stat = int(((2 * int(pokedex.import_race(self.raceid)[stat]) + self.iv[stat] + (self.ev[stat]/4)) * self.level / 100) + 5)
         print(stat)
         return stat
 
@@ -188,3 +199,6 @@ class Pokemon: #alive
 
             self.stats[key] = self.calculate_stats(key) * naturemodifier
             print(f'{key} = {self.stats[key]}')
+
+    def get_firstpk(self):
+        return self

@@ -39,79 +39,79 @@ class Pokemon:
 
 
 
-pokedex_settings = [
-    {
-        'Name' : 'bulbasaur',
+# pokedex_settings = [
+#     {
+#         'Name' : 'bulbasaur',
 
-        'type 1' : 'grass',
-        'type 2' : 'poison',
+#         'type 1' : 'grass',
+#         'type 2' : 'poison',
 
-        'base_stats' : {
-            'hp' : 45,
-            'attack' : 49,
-            'defense' : 49,
-            'sp. atk' : 65,
-            'sp. def' : 65,
-            'speed' : 45,
-        },
+#         'base_stats' : {
+#             'hp' : 45,
+#             'attack' : 49,
+#             'defense' : 49,
+#             'sp. atk' : 65,
+#             'sp. def' : 65,
+#             'speed' : 45,
+#         },
 
-        'moves' : {
-            'egg_moves' : ['bla1', 'bla2', 'bla3', 'bla4'],
-            'moves' : [],
-            'tm_moves' : [],
-        },
+#         'moves' : {
+#             'egg_moves' : ['bla1', 'bla2', 'bla3', 'bla4'],
+#             'moves' : [],
+#             'tm_moves' : [],
+#         },
 
-        'ability' : 'clorophill'
-    },
-    {
-        'Name' : 'ivysaur',
+#         'ability' : 'clorophill'
+#     },
+#     {
+#         'Name' : 'ivysaur',
 
-        'type 1' : 'grass',
-        'type 2' : 'poison',
+#         'type 1' : 'grass',
+#         'type 2' : 'poison',
 
-        'base_stats' : {
-            'hp' : 60,
-            'attack' : 62,
-            'defense' : 63,
-            'sp. atk' : 80,
-            'sp. def' : 60,
-            'speed' : 60,
-        },
+#         'base_stats' : {
+#             'hp' : 60,
+#             'attack' : 62,
+#             'defense' : 63,
+#             'sp. atk' : 80,
+#             'sp. def' : 60,
+#             'speed' : 60,
+#         },
 
-        'moves' : {
-            'egg_moves' : ['bla1', 'bla2', 'bla3', 'bla4'],
-            'moves' : [],
-            'tm_moves' : [],
-        },
+#         'moves' : {
+#             'egg_moves' : ['bla1', 'bla2', 'bla3', 'bla4'],
+#             'moves' : [],
+#             'tm_moves' : [],
+#         },
 
-        'ability' : 'clorophill'
-    },
-    {
-        'Name' : 'venusaur',
+#         'ability' : 'clorophill'
+#     },
+#     {
+#         'Name' : 'venusaur',
 
-        'type 1' : 'grass',
-        'type 2' : 'poison',
+#         'type 1' : 'grass',
+#         'type 2' : 'poison',
 
-        'base_stats' : {
-            'hp' : 80,
-            'attack' : 82,
-            'defense' : 83,
-            'sp. atk' : 100,
-            'sp. def' : 100,
-            'speed' : 80,
-        },
+#         'base_stats' : {
+#             'hp' : 80,
+#             'attack' : 82,
+#             'defense' : 83,
+#             'sp. atk' : 100,
+#             'sp. def' : 100,
+#             'speed' : 80,
+#         },
 
-        'moves' : {
-            'egg_moves' : ['bla1', 'bla2', 'bla3', 'bla4'],
-            'moves' : [],
-            'tm_moves' : [],
-        },
+#         'moves' : {
+#             'egg_moves' : ['bla1', 'bla2', 'bla3', 'bla4'],
+#             'moves' : [],
+#             'tm_moves' : [],
+#         },
 
-        'ability' : 'clorophill'
+#         'ability' : 'clorophill'
 
 
-    },
-]
+#     },
+# ]
 
 #criar um módulo que guarda todas as funções dos movimentos. No início da batalha, o jogo importa apenas as funções dos movimentos utilizados pelos pokemon
 #em campo.

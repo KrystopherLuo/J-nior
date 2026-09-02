@@ -1,3 +1,5 @@
+import platform
+
 from battle import BattleCentral
 from pokemoncentral import PokemonCentral #esses vão permancer, deixei até separado.
 
@@ -43,29 +45,32 @@ class Game:
     def start(self): # o jogo tem que rodar aqui.
 
         player = Player("ash", self.battlecentral, self.pokemoncentral) #o jogo é pra ser singleplayer, sei nem porque adicionei coisa de duelo, mas vai servir pra fazer os npc de qualquer forma.
-        npc = NPC("gary", self.battlecentral, self.pokemoncentral)
-
         player.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy") #esse sistema devia ficar em pokemoncentral.
-        npc.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
+
+        #npc = NPC("gary", self.battlecentral, self.pokemoncentral) #era pra ter um playermanager pra cuidar disso.
+        #npc.receive_pokemon(3, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
+        #npc.receive_pokemon(6, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")  
+        npc = self.pokemoncentral.create_random_pk()
+        
 
         player.receive_pokemon(3, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
-        npc.receive_pokemon(3, 80, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], "hardy")
 
-        player.battle_challenge(npc)
 
-        commands = ["quit", "wild", "npcbattle"]
+        #player.battle_challenge(npc)
+        self.battlecentral.battle(player, npc)
+
+        commands = ["wild", "npcbattle"]
         commands_functions = {
-            "wild" : self.wild(player)
+            "wild" : self.wild
         }
 
 
 
         while True:
-            command = input("digite um comando")
+            command = input("digite um comando: ")
 
             if command in commands:
                 commands_functions[command]
-
             elif command == "quit":
                 break
             else:

@@ -282,7 +282,7 @@ class PokemonCentral:
     def create_random_params(self): #completamente aleatório, quero colocar parâmetros opcionais.
         dex_number = random.randint(1,151)
 
-        wild_race = pokedex.import_race(dex_number)
+        wild_race = int(pokedex.import_race(dex_number)["id"])
         wild_level = random.randint(1, 100)
         wild_iv = [] 
         for i in range(6): 
@@ -296,6 +296,7 @@ class PokemonCentral:
         return [wild_race, wild_level, wild_iv, wild_ev, wild_nature]
     #def create_wild_battle(): #adicionar nature
     def verify_pk(self, raceid, level, iv, ev, nature): #utilitário para verificar se uma sequência de parâmetros podem criar um pokemon. E ainda tem que colocar as races.
+        print(f"{raceid, level, iv, ev, nature}")
         if isinstance(raceid, int) and 0 < raceid <= self.dexlimit and 0 < level <= 100 and nature in self.allnatures and isinstance(iv, list) and isinstance(ev, list) and len(iv) == 6 and len(ev) == 6:
             validiv = 0
 
@@ -311,13 +312,18 @@ class PokemonCentral:
                     if validev == 6:
                         if 0 <= sum(ev) <= 255:
                             return True
+        else: 
+            print("erro na primeira verificação")
                         
     def create_pk(self, raceid, level, iv, ev, nature): #utilitário para criar pokemon.
         if self.verify_pk(raceid, level, iv, ev, nature):
             return Pokemon(raceid, level, iv, ev, nature)
+        else: print("pokemon inválido")
 
     def create_random_pk(self):
-        return self.create_pk(*self.create_random_params)
+        random_pk = self.create_pk(*self.create_random_params())
+        random_pk.update_stats()
+        return random_pk
 
 
 
