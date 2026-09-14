@@ -41,4 +41,12 @@ for i in range(2):
     print (f"{var1[0]} bateu em {var1[1]}")
     var1 = (var1[1], var1[0])
 
-    
+a = [1, 2, 3, 4]
+
+def somar1(lista):
+    for i in lista:
+        i +=1
+
+somar1(a)
+
+print(a)

@@ -5,11 +5,8 @@ import random
 #pokemon central cuida dos wilds.
 #raceid, level, iv, ev, nature
 #todo pokemon é inicialmente wild até ser adicionado ao time ou pc de alguém.
-
-class PokemonCentral:
-    def __init__(self):
-        self.dexlimit = 151
-        self.allnatures = [
+dexlimit = 151
+allnatures = [
             "hardy",
             "lonely",
             "brave",
@@ -37,293 +34,181 @@ class PokemonCentral:
             "mild"
         ]
 
-        self.typesadvantages = {
-            "normal": {
-                "offensive": {
-                    "advantages": [],
-                    "disadvantages": ["rock", "steel"],
-                    "immune": ["ghost"]
-                },
-                "defensive": {
-                    "advantages": [],
-                    "disadvantages": ["fighting"],
-                    "immune": ["ghost"]
-                },
-            },
+def random_nature():
+    return random.choice(allnatures)
 
-            "fire": {
-                "offensive": {
-                    "advantages": ["grass", "ice", "bug", "steel"],
-                    "disadvantages": ["fire", "water", "rock", "dragon"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["fire", "grass", "ice", "bug", "steel", "fairy"],
-                    "disadvantages": ["water", "ground", "rock"],
-                    "immune": []
-                },
-            },
+def random_iv():
+    random_iv_tab = []
+    for i in range(6): 
+        random_iv_tab.append(random.randint(0, 31))
+    return random_iv_tab
+    #return tuple(random_iv_tab) depois eu coloco porque quando colocar vou ter que revisar as verificações pra aceitarem tuplas.
 
-            "water": {
-                "offensive": {
-                    "advantages": ["fire", "ground", "rock"],
-                    "disadvantages": ["water", "grass", "dragon"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["fire", "water", "ice", "steel"],
-                    "disadvantages": ["electric", "grass"],
-                    "immune": []
-                },
-            },
+def random_ev(): #eu não sei se essa é a forma mais eficiente de calcular uma distribuição aleatória, mas acho que funciona
+    random_ev_tab = [0, 0, 0, 0, 0, 0] #da pra modificar os parametros pra ficar mais utilizável tipo adicionar maxev, statev, mas não preciso disso agora.
+    random_ev_sum = random.randint(0, 510)
 
-            "electric": {
-                "offensive": {
-                    "advantages": ["water", "flying"],
-                    "disadvantages": ["electric", "grass", "dragon"],
-                    "immune": ["ground"]
-                },
-                "defensive": {
-                    "advantages": ["electric", "flying", "steel"],
-                    "disadvantages": ["ground"],
-                    "immune": []
-                },
-            },
+    def distribute(value, intlist): #acho que não vai diminuir a variável passada.
 
-            "grass": {
-                "offensive": {
-                    "advantages": ["water", "ground", "rock"],
-                    "disadvantages": [
-                        "fire", "grass", "poison", "flying",
-                        "bug", "dragon", "steel"
-                    ],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["water", "electric", "grass", "ground"],
-                    "disadvantages": ["fire", "ice", "poison", "flying", "bug"],
-                    "immune": []
-                },
-            },
+        sum_list = []
 
-            "ice": {
-                "offensive": {
-                    "advantages": ["grass", "ground", "flying", "dragon"],
-                    "disadvantages": ["fire", "water", "ice", "steel"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["ice"],
-                    "disadvantages": ["fire", "fighting", "rock", "steel"],
-                    "immune": []
-                },
-            },
+        for i in range(len(intlist)):
+            random_value = random.randint(0, value)
+            sum_list.append(random_value)
 
-            "fighting": {
-                "offensive": {
-                    "advantages": ["normal", "ice", "rock", "dark", "steel"],
-                    "disadvantages": ["poison", "flying", "psychic", "bug", "fairy"],
-                    "immune": ["ghost"]
-                },
-                "defensive": {
-                    "advantages": ["bug", "rock", "dark"],
-                    "disadvantages": ["flying", "psychic", "fairy"],
-                    "immune": []
-                },
-            },
+            value -= random_value 
 
-            "poison": {
-                "offensive": {
-                    "advantages": ["grass", "fairy"],
-                    "disadvantages": ["poison", "ground", "rock", "ghost"],
-                    "immune": ["steel"]
-                },
-                "defensive": {
-                    "advantages": ["grass", "fighting", "poison", "bug", "fairy"],
-                    "disadvantages": ["ground", "psychic"],
-                    "immune": []
-                },
-            },
+        for i in random.sample(sum_list, len(sum_list)):
+            sum_list.append(i)
+        sum_list = sum_list[6:]
 
-            "ground": {
-                "offensive": {
-                    "advantages": ["fire", "electric", "poison", "rock", "steel"],
-                    "disadvantages": ["grass", "bug"],
-                    "immune": ["flying"]
-                },
-                "defensive": {
-                    "advantages": ["poison", "rock"],
-                    "disadvantages": ["water", "grass", "ice"],
-                    "immune": ["electric"]
-                },
-            },
+        for i in range(len(sum_list)):
+            intlist[i] += sum_list[i]
 
-            "flying": {
-                "offensive": {
-                    "advantages": ["grass", "fighting", "bug"],
-                    "disadvantages": ["electric", "rock", "steel"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["grass", "fighting", "bug"],
-                    "disadvantages": ["electric", "ice", "rock"],
-                    "immune": ["ground"]
-                },
-            },
+    distribute(random_ev_sum, random_ev_tab)
 
-            "psychic": {
-                "offensive": {
-                    "advantages": ["fighting", "poison"],
-                    "disadvantages": ["psychic", "steel"],
-                    "immune": ["dark"]
-                },
-                "defensive": {
-                    "advantages": ["fighting", "psychic"],
-                    "disadvantages": ["bug", "ghost", "dark"],
-                    "immune": []
-                },
-            },
+    while not verify_ev(random_ev_tab):
+        index = 0
+        for i in random_ev_tab:
+            if i >= 252:
+                distribute(i-252, random_ev_tab)
+                random_ev_tab[index] = 252
 
-            "bug": {
-                "offensive": {
-                    "advantages": ["grass", "psychic", "dark"],
-                    "disadvantages": ["fire", "fighting", "poison", "flying", "ghost", "steel", "fairy"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["grass", "fighting", "ground"],
-                    "disadvantages": ["fire", "flying", "rock"],
-                    "immune": []
-                },
-            },
+            index += 1
 
-            "rock": {
-                "offensive": {
-                    "advantages": ["fire", "ice", "flying", "bug"],
-                    "disadvantages": ["fighting", "ground", "steel"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["normal", "fire", "poison", "flying"],
-                    "disadvantages": ["water", "grass", "fighting", "ground", "steel"],
-                    "immune": []
-                },
-            },
+    return(random_ev_tab)
 
-            "ghost": {
-                "offensive": {
-                    "advantages": ["psychic", "ghost"],
-                    "disadvantages": ["dark"],
-                    "immune": ["normal"]
-                },
-                "defensive": {
-                    "advantages": ["poison", "bug"],
-                    "disadvantages": ["ghost", "dark"],
-                    "immune": ["normal", "fighting"]
-                },
-            },
 
-            "dragon": {
-                "offensive": {
-                    "advantages": ["dragon"],
-                    "disadvantages": ["steel"],
-                    "immune": ["fairy"]
-                },
-                "defensive": {
-                    "advantages": ["fire", "water", "electric", "grass"],
-                    "disadvantages": ["ice", "dragon", "fairy"],
-                    "immune": []
-                },
-            },
 
-            "dark": {
-                "offensive": {
-                    "advantages": ["psychic", "ghost"],
-                    "disadvantages": ["fighting", "dark", "fairy"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["ghost", "dark"],
-                    "disadvantages": ["fighting", "bug", "fairy"],
-                    "immune": ["psychic"]
-                },
-            },
+def create_random_params(): #completamente aleatório, quero colocar parâmetros opcionais.
+    dex_number = random.randint(1,151)
 
-            "steel": {
-                "offensive": {
-                    "advantages": ["ice", "rock", "fairy"],
-                    "disadvantages": ["fire", "water", "electric", "steel"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": [
-                        "normal", "grass", "ice", "flying", "psychic",
-                        "bug", "rock", "dragon", "steel", "fairy"
-                    ],
-                    "disadvantages": ["fire", "fighting", "ground"],
-                    "immune": ["poison"]
-                },
-            },
+    wild_race = int(pokedex.import_race(dex_number)["id"])
+    wild_level = random.randint(1, 100)
+    wild_iv = random_iv()
+    wild_ev = []
+    for i in range(6): 
+        wild_ev.append(0) #posso tirar isso também.
 
-            "fairy": {
-                "offensive": {
-                    "advantages": ["fighting", "dragon", "dark"],
-                    "disadvantages": ["fire", "poison", "steel"],
-                    "immune": []
-                },
-                "defensive": {
-                    "advantages": ["fighting", "bug", "dark"],
-                    "disadvantages": ["poison", "steel"],
-                    "immune": ["dragon"]
-                },
-            },
-        }
-        
-    def create_random_params(self): #completamente aleatório, quero colocar parâmetros opcionais.
-        dex_number = random.randint(1,151)
+    wild_nature = random.choice(allnatures)
 
-        wild_race = int(pokedex.import_race(dex_number)["id"])
-        wild_level = random.randint(1, 100)
-        wild_iv = [] 
-        for i in range(6): 
-            wild_iv.append(random.randint(0, 31))
-        wild_ev = []
-        for i in range(6): 
-            wild_ev.append(0)
+    return [wild_race, wild_level, wild_iv, wild_ev, wild_nature]
+#def create_wild_battle(): #adicionar nature
 
-        wild_nature = random.choice(self.allnatures)
+def verify_ev(evs): #falta verificar se é uma list
 
-        return [wild_race, wild_level, wild_iv, wild_ev, wild_nature]
-    #def create_wild_battle(): #adicionar nature
-    def verify_pk(self, raceid, level, iv, ev, nature): #utilitário para verificar se uma sequência de parâmetros podem criar um pokemon. E ainda tem que colocar as races.
-        print(f"{raceid, level, iv, ev, nature}")
-        if isinstance(raceid, int) and 0 < raceid <= self.dexlimit and 0 < level <= 100 and nature in self.allnatures and isinstance(iv, list) and isinstance(ev, list) and len(iv) == 6 and len(ev) == 6:
-            validiv = 0
+    if len(evs) == 6:
+        for ev in evs:
+            if not 0 <= ev <= 252:
+                return False
+        return True
+    return False
 
-            for i in iv:
-                if isinstance(i, int) and 0 <= i <= 31:
-                    validiv += 1
+def verify_pk(id, level, iv, ev, nature): #eu devia usar mais assert do que if's
 
-            if validiv == 6:
-                validev = 0
-                for i in ev:
-                    if isinstance(i, int) and 0 <= i <= 255:
-                        validev += 1
-                    if validev == 6:
-                        if 0 <= sum(ev) <= 255:
-                            return True
-        else: 
-            print("erro na primeira verificação")
-                        
-    def create_pk(self, raceid, level, iv, ev, nature): #utilitário para criar pokemon.
-        if self.verify_pk(raceid, level, iv, ev, nature):
-            return Pokemon(raceid, level, iv, ev, nature)
-        else: print("pokemon inválido")
+    valid_params = {}
 
-    def create_random_pk(self):
-        random_pk = self.create_pk(*self.create_random_params())
-        random_pk.update_stats()
-        return random_pk
+    def verify_id(id):
+        if isinstance(id, int):
+            if 0 < id < dexlimit:
+                return True
+        return False
+
+    def verify_level(level):
+        if isinstance(level, int):
+            if 0 < level < 100:
+                return True
+        return False
+
+    def verify_iv(ivs):
+        if isinstance(ivs, list):
+            if len(ivs) == 6:
+                valid_iv = 0
+                for iv in ivs:
+                    if 0 <= iv <= 31:
+                        valid_iv += 1
+                if valid_iv == 6:
+                    return True
+        return False
+    
+    def verify_nature(nature):
+        if nature in allnatures:
+            return True
+        return False
+
+    valid_params["id"] = verify_id(id)
+    valid_params["level"] = verify_level(level)
+    valid_params["iv"] = verify_iv(iv)
+    valid_params["ev"] = verify_ev(ev)
+    valid_params["nature"] = verify_nature(nature)
+
+    for i in valid_params:
+        if not i:
+            return False
+        return True
+
+    
+
+# def verify_pk(identifier, level, iv, ev, nature): #utilitário para verificar se uma sequência de parâmetros podem criar um pokemon. E ainda tem que colocar as races.
+#     print(f"params: {identifier, level, iv, ev, nature}") #pqp que código merda, vou reescrever isso com certeza.
+#     if isinstance(identifier, int):
+#         if not 0 < identifier <= dexlimit:
+#             print(f"identifier está fora do limite da dex")
+#             return
+#     elif isinstance(identifier, str):
+#         if not pokedex.pokedex_dict[identifier]:
+#             print(f"pokemon não existe na dex")
+#             return
+#         if 0 < level <= 100 and nature in allnatures and isinstance(iv, list) and isinstance(ev, list) and len(iv) == 6 and len(ev) == 6:
+#             validiv = 0
+
+#             for i in iv:
+#                 if isinstance(i, int) and 0 <= i <= 31:
+#                     validiv += 1
+
+#             if validiv == 6:
+#                 validev = 0
+#                 for i in ev:
+#                     if isinstance(i, int) and 0 <= i <= 255:
+#                         validev += 1
+#                     if validev == 6:
+#                         if 0 <= sum(ev) <= 255:
+#                             return True
+#                         else:
+#                             print("ev's inválidos2")
+#                     else:
+#                         print("ev's inválidos")
+#             else: 
+#                 print("IV's inválidos.")
+#         else: 
+#             print("bloco falhou")
+#     else: 
+#         print("erro no identifier")
+#         return False #esse código tá meio ruim, depois eu ajusto.
+#     print("deu tudo errado")
+#     return False
+                    
+def import_pk_id(idorname): #eu poderia colocar isso direto no createpk.
+    if isinstance(idorname, str):
+        return int(pokedex.import_race(idorname)["id"])
+    elif isinstance(idorname, int):
+        return idorname
+    assert isinstance(idorname, int) or isinstance(idorname, str), "erro, idorname não é nem int nem str."
+
+def create_pk(raceid=random.randint(1, dexlimit), level=random.randint(1, 100), iv=random_iv(), ev=random_ev(), nature=random_nature()): #utilitário para criar pokemon.
+    
+    if verify_pk(import_pk_id(raceid), level, iv, ev, nature):
+        pokemon = Pokemon(import_pk_id(raceid), level, iv, ev, nature)
+        pokemon.update_stats()
+        return pokemon
+    else: 
+        print("pokemon inválido")
+        print(import_pk_id(raceid), level, iv, ev, nature)
+
+def create_random_pk(): #agora isso é obsoleto porque o createpk faz essa aleatoriedade sozinho.
+    random_pk = create_pk(*create_random_params())
+    random_pk.update_stats()
+    return random_pk
 
 
 

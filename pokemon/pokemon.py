@@ -8,7 +8,7 @@ class Pokemon: #alive
     def __init__(self, raceid, level, iv, ev, nature): #moves eu coloco depois, no momento só tackle e quick attack pra todo mundo
 
         self.race_name = pokedex.pokedex[raceid-1]["name"]
-        self.raceid = raceid-1 #lembrando que aqui tamo subtraindo 1 pra usar na table sem estresse. Na verdade eu acho que tá dando erro nisso, não era pra subtrair.
+        self.raceid = raceid #lembrando que aqui tamo subtraindo 1 pra usar na table sem estresse. Na verdade eu acho que tá dando erro nisso, não era pra subtrair.
 
         self.owner_name = "wild"
         self.nick = self.owner_name + " " + self.race_name
@@ -17,7 +17,7 @@ class Pokemon: #alive
         self.level = level
 
         self.nature = nature
-        self.teamindex = 0 #aqui eu não subtrai 1 porque o teamindex é mais usado pelo player de forma intuitiva, o raceid é mais "backend" e não muda.
+        self.teamindex = 0
 
         self.iswild = True
 
@@ -57,6 +57,7 @@ class Pokemon: #alive
             return move_command
 
     def choice_turn_action(self):
+        #choisable = ["attack", "run"] #porque é só isso que o wild faz.
         params = self.choice_move()
         return ("attack", params)
             
@@ -74,12 +75,12 @@ class Pokemon: #alive
     
     def calculate_hp(self): 
 
-        hp = int(((2 * int(pokedex.import_race(self.raceid)['hp']) + self.iv["hp"] + (self.ev["hp"]/4)) * self.level / 100) + self.level + 10)
+        hp = (((2 * int(pokedex.import_race(self.raceid)['hp']) + self.iv["hp"] + int((self.ev["hp"]/4))) * self.level / 100) + self.level + 10)
         #posso temporariamente carregar toda a pokedex ou posso criar uma função get pra isso.
         return hp
 
     def calculate_stats(self, stat):
-        stat = int(((2 * int(pokedex.import_race(self.raceid)[stat]) + self.iv[stat] + (self.ev[stat]/4)) * self.level / 100) + 5)
+        stat = (((2 * int(pokedex.import_race(self.raceid)[stat]) + self.iv[stat] + int((self.ev[stat]/4))) * self.level / 100) + 5)
         print(stat)
         return stat
 
@@ -188,17 +189,17 @@ class Pokemon: #alive
             }
         }
 
-        self.stats['hp'] = self.calculate_hp()
+        self.stats['hp'] = int(self.calculate_hp())
 
         for key, value in self.stats.items():
             naturemodifier = 1
-            if key == naturesinfo[self.nature]["increase"]:
+            if key == naturesinfo[self.nature]["increase"]: #parece que os stats não tão sendo calculados direito.
                 naturemodifier = 1.1
             if key == naturesinfo[self.nature]["decrease"]:
                 naturemodifier = 0.9
 
-            self.stats[key] = self.calculate_stats(key) * naturemodifier
+            self.stats[key] = int(self.calculate_stats(key) * naturemodifier)
             print(f'{key} = {self.stats[key]}')
 
-    def get_firstpk(self):
+    def get_first_pk(self):
         return self

@@ -1,24 +1,19 @@
 from moves import moves
 from pokemon import Pokemon #precisa importar o pokemon pra comparar se um item recebido é um pokemon realmente.
+from pokemoncentral import create_pk, random_iv, random_ev, random_nature
+from pokedex import pokedex
 
 import random
 
 class Trainer:
-    def __init__(self, nick, battlecentral, pokemoncentral):
+    def __init__(self, nick):
         self.nick = nick
         self.team = []
         self.money = 1000
 
-        
-        self.battle_central = battlecentral
-        self.pokemon_central = pokemoncentral
-
         self.box = []
 
         self.npc_battle_requests = []
-        
-    def battle_challenge(self, challenged):
-        self.battle_central.battle(self, challenged)
 
     def choice_move(self, pokemon): 
         selected = random.choice(pokemon.moves)
@@ -35,35 +30,21 @@ class Trainer:
 
                     return action, params
 
-    def battle_request(self):      
-        return self.respond_request()
 
+    def receive_pokemon(self, pokemon): #pokemon tem que ser um membro da classe pokemon
+        assert isinstance(pokemon, Pokemon), f"erro, {pokemon} não é um pokemon"
+        pokemon.update_stats() #aí todo o bagulho de raça tem que acontecer dentro desse refresh que vai servir tanto pra curar quanto pra atualizar. E o stat de hp tem que guardar o max e o atual.
+        #pokemon.iswild = False
+        self.team.append(pokemon) #usar str no lugar do id claramete não tá funcionando.
 
-    def receive_pokemon(self, pokemon_or_raceid=None, level=None, iv=None, ev=None, nature=None): #pokemon tem que ser um membro da classe pokemon
-        pkorraceid = pokemon_or_raceid
-        while True:
-            if isinstance(pkorraceid, Pokemon):
-                pkorraceid.update_stats() #aí todo o bagulho de raça tem que acontecer dentro desse refresh que vai servir tanto pra curar quanto pra atualizar. E o stat de hp tem que guardar o max e o atual.
-                #pokemon.iswild = False
-                self.team.append(pkorraceid)
+        pkteamindex = len(self.team)
 
+        self.team[pkteamindex-1].teamindex = pkteamindex
+        self.team[pkteamindex-1].iswild = False
+        self.team[pkteamindex-1].owner_name = self.nick
+        print(self.team)
 
-
-                pkteamindex = len(self.team)
-
-                self.team[pkteamindex-1].teamindex = pkteamindex
-                self.team[pkteamindex-1].iswild = False
-                self.team[pkteamindex-1].owner_name = self.nick
-                print(self.team)
-                break
-            else:
-                pkorraceid = self.pokemon_central.create_pk(pkorraceid, level, iv, ev, nature)
-
-                if not isinstance(pkorraceid, Pokemon):
-                    print("erro em receive_pokemon do arquivo trainer.py.")
-                    break
-
-    def get_firstpk(self):
+    def get_first_pk(self):
         return self.team[0]
 
         
@@ -109,19 +90,28 @@ class Trainer:
                 break
         return alive
 
-    def wild_battle(self, zone):
-        self.battle_challenge(self.battle_central.create_wild_battle) #colocar esse battlecentral como variável da classe do trainer
-
-        #continuidade pro método de pc
-
 class Player(Trainer):
-    def __init__(self, nick, battlecentral, pokemoncentral):
-        super().__init__(nick, battlecentral, pokemoncentral)
+
+    def __init__(self, nick):
+        super().__init__(nick)
 
         self.money = 1000
         self.triggers =  {
 
         }
+
+    def choice_turn_action(self):
+        while True:
+            actions = ["attack", "run", "capture", "switch"]
+            print(actions)
+            action = input("selecione uma ação entre as citadas acima. ")
+            if action in actions:
+                params = None
+                if action == "attack":
+                    params = self.choice_move(self.team[0])
+
+                return action, params
+
     def choice_move(self, pokemon):
 
         print(pokemon.moves)
@@ -164,43 +154,38 @@ class Player(Trainer):
     def battle_swap_pokemon(self):
         self.swap_pokemon(1, self.choice_alive_pokemon())
 
-    def choice_turn_action(self):
-        while True:
-            actions = ["attack", "run", "capture", "switch"]
-            print(actions)
-            action = input("selecione uma ação entre as citadas acima. ")
-            if action in actions:
-                params = None
-                if action == "attack":
-                    params = self.choice_move(self.team[0])
+def create_trainer(nick, team):
+    assert isinstance(team, list)
+    assert 0 <= len(team) <= 6 #vou colocar <= no início porque, vai que eu queira criar um trainer sem pokemon.
 
-                return action, params
+    trainer = Trainer(nick)
 
-    def respond_request(self):
- #tirar esse negócio de request.
-        response = input("você aceita o pedido de batalha? Se sim, digite 1, se não, digite 0.")
-        
-        if int(response) == 1:
-            return True
-        else: 
-            return False
+    for pokemon in team:
+        assert isinstance(pokemon, Pokemon)
+        trainer.receive_pokemon(pokemon)
 
-class NPC(Trainer):
-    def __init__(self, nick, battlecentral, pokemoncentral):
-        super().__init__(nick, battlecentral, pokemoncentral)
-        self.payment = 1000
+generics_ivs = {
+    "easy" : [0, 0, 0, 0, 0, 0],
+    "medium" : [20, 20, 20, 20, 20, 20],
+    "hard" : [31, 31, 31, 31, 31, 31]
+}
 
-    def choice_move(self, pokemon):
-        selected = random.choice(pokemon.moves)
-        return selected
+def get_best_evs(pokemon=""): #inacabado.
+    pass
 
-    def choice_pokemon(self):
-        choiced = random.choice(self.team)
-        return choiced.teamindex
+generics_evs = {
+    "easy" : [0, 0, 0, 0, 0, 0],
+    "medium" : [42, 42, 42, 42, 42, 42],
+    "hard" : get_best_evs("s")
+}
 
-    def choice_alive_pokemon(self):
-        choiced = random.choice(self.isalive()[2])
-        return choiced.teamindex
-
-    def respond_request(self):
-        return True
+trainers_teams = {
+    "starters" : {
+        "red" : [create_pk("charmander")],
+        "green" : [create_pk("bulbasaur")], #eu terminei de escrever só pra perceber que preciso reescever fundindo create_random_pk com create_pk utilizando parâmetros opcionais e os que você não especificar, o script faz aleatório. Vai ficar bem mais bonito, depois eu faço.
+        "blue" : [create_pk("squirtle")],
+    },
+    "gym leaders" : {
+        "brock" : [create_pk("geodude")]
+    }
+}
