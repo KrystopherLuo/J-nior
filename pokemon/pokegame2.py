@@ -57,7 +57,7 @@ class Game:
 
             if command in commands:
                 commands_functions[command]
-            elif command == "quit":
+            elif command == "quit": 
                 break
             else:
                 print("comando inválido")

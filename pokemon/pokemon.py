@@ -58,8 +58,13 @@ class Pokemon: #alive
 
     def choice_turn_action(self):
         #choisable = ["attack", "run"] #porque é só isso que o wild faz.
-        params = self.choice_move()
-        return ("attack", params)
+        params = {
+            
+        }
+
+        params["action"] = "attack"
+        params["move"] = self.choice_move()
+        return params
             
     def isalive(self):
         if self.stats["hp"] > 0:
@@ -81,7 +86,6 @@ class Pokemon: #alive
 
     def calculate_stats(self, stat):
         stat = (((2 * int(pokedex.import_race(self.raceid)[stat]) + self.iv[stat] + int((self.ev[stat]/4))) * self.level / 100) + 5)
-        print(stat)
         return stat
 
     def update_stats(self): #isso não deveria estar na dex? Depois eu vejo.
@@ -195,11 +199,10 @@ class Pokemon: #alive
             naturemodifier = 1
             if key == naturesinfo[self.nature]["increase"]: #parece que os stats não tão sendo calculados direito.
                 naturemodifier = 1.1
-            if key == naturesinfo[self.nature]["decrease"]:
+            if key == naturesinfo[self.nature]["decrease"]: 
                 naturemodifier = 0.9
 
             self.stats[key] = int(self.calculate_stats(key) * naturemodifier)
-            print(f'{key} = {self.stats[key]}')
 
     def get_first_pk(self):
         return self

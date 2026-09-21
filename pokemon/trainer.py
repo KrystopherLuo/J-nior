@@ -21,28 +21,34 @@ class Trainer:
 
     def choice_turn_action(self):
         while True:
-            actions = ["attack", "run", "capture", "switch"]
-            print(actions)
-            action = "attack"
-            if action in actions:
-                if action == "attack":
-                    params = self.choice_move(self.team[0])
+            #actions = ["attack", "run", "capture", "switch"]
 
-                    return action, params
+            params = {
+                "action" : "attack",
+                "move" : self.choice_move(self.team[0])
+            }
+
+            return params
+
 
 
     def receive_pokemon(self, pokemon): #pokemon tem que ser um membro da classe pokemon
         assert isinstance(pokemon, Pokemon), f"erro, {pokemon} não é um pokemon"
+
         pokemon.update_stats() #aí todo o bagulho de raça tem que acontecer dentro desse refresh que vai servir tanto pra curar quanto pra atualizar. E o stat de hp tem que guardar o max e o atual.
-        #pokemon.iswild = False
-        self.team.append(pokemon) #usar str no lugar do id claramete não tá funcionando.
 
-        pkteamindex = len(self.team)
+        if len(self.team) < 6:
+            bag = self.team
+            bag.append(pokemon) #usar str no lugar do id claramete não tá funcionando.
+        else:
+            bag = self.box
+            bag.append(pokemon)
 
-        self.team[pkteamindex-1].teamindex = pkteamindex
-        self.team[pkteamindex-1].iswild = False
-        self.team[pkteamindex-1].owner_name = self.nick
-        print(self.team)
+        pkindex = len(bag) - 1
+
+        bag[pkindex].teamindex = pkindex + 1 #funciona mas esse nome teamindex não é muito bom, devia ser bagindex
+        bag[pkindex].iswild = False
+        bag[pkindex].owner_name = self.nick
 
     def get_first_pk(self):
         return self.team[0]
@@ -62,7 +68,7 @@ class Trainer:
             self.team[slot1-1] = slot2pk
             self.team[slot2-1] = slot1pk
 
-    def battle_swap_pokemon(self):
+    def battle_swap_pokemon(self): #####################################################
         isalivereturn = self.isalive()
         if isalivereturn[0]:
             self.swap_pokemon(1, random.choice(self.isalive()[2]).teamindex)
@@ -106,11 +112,17 @@ class Player(Trainer):
             print(actions)
             action = input("selecione uma ação entre as citadas acima. ")
             if action in actions:
-                params = None
-                if action == "attack":
-                    params = self.choice_move(self.team[0])
 
-                return action, params
+                params = {
+                    "action" : action
+                }
+
+                if action == "attack":
+                    params["move"] = self.choice_move(self.team[0])
+                elif action == "capture":
+                    pass
+
+                return params
 
     def choice_move(self, pokemon):
 

@@ -14,5 +14,10 @@ areas = {
     "route3" : {
         "odds" : [30, 30, 30, 9, 1],
         "pokemons" : [35, 37, 39, 41, 7]
-    }
+    },
+
+    "route4" : {
+        "odds" : {30, 30, 30, 9, 1},
+        "pokemons" : {"geodude", "onix", "mankey", "machop", "moltres"},
+    },
 }

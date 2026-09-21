@@ -50,3 +50,20 @@ def somar1(lista):
 somar1(a)
 
 print(a)
+
+# Lendo a entrada do exercício
+A = int(input("digite o número de alunos: "))
+M = int(input("digite o número de monitores:"))
+
+# Seu código vai aqui
+
+def validate(num):
+    if 0 < num <= 50:
+        return True
+    else:
+        return False
+
+if validate(A) and validate(M) and 0 < A + M <= 50:
+    print("S")
+else:
+    print("N")

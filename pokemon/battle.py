@@ -35,11 +35,11 @@ def battle( fighter1, fighter2): #preciso terminar esse reformulation battle
 
     def define_priority(pokemon, turn_action):
         #definir o de moves
-        if turn_action[0] == "attack":
+        if turn_action["action"] == "attack":
             move_priority = 0 #depois eu mudo isso pra pegar a informação do move do pokemon.
             ability_priority = 0
             return move_priority + ability_priority
-        actions_priority = {
+        actions_priority = { 
             "attack" : 0,
             "run" : 6,
             "capture" : 6,
@@ -81,7 +81,7 @@ def battle( fighter1, fighter2): #preciso terminar esse reformulation battle
             print(f"hp do rival depois do ataque: {rival.stats["hp"]}")
 
     def execute_attack(trainer, rival, turn_action): #aqui não necessariamente é um trainer tirando no useitem
-        attack(trainer.get_first_pk(), turn_action[1], rival.get_first_pk())
+        attack(trainer.get_first_pk(), turn_action["move"], rival.get_first_pk())
 
     def execute_run(trainer, rival, turn_action):
         num = random.random()
@@ -123,7 +123,7 @@ def battle( fighter1, fighter2): #preciso terminar esse reformulation battle
     }
 
     def execute_action(fighter, rival, fighter_turn_action): #execute tá sendo usada só pra pokemon mas capture precisa de um treinador.
-        actions[fighter_turn_action[0]](fighter, rival, fighter_turn_action)
+        actions[fighter_turn_action["action"]](fighter, rival, fighter_turn_action)
 
     while fighter1.able_to_battle() and fighter2.able_to_battle() and endbattle == False:
         print(f"Lutadores hp: {fighter1.nick} hp: {fighter1.get_first_pk().stats["hp"]}. {fighter2.nick} hp: {fighter2.get_first_pk().stats["hp"]}")

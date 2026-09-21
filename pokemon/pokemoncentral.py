@@ -146,47 +146,6 @@ def verify_pk(id, level, iv, ev, nature): #eu devia usar mais assert do que if's
         if not i:
             return False
         return True
-
-    
-
-# def verify_pk(identifier, level, iv, ev, nature): #utilitário para verificar se uma sequência de parâmetros podem criar um pokemon. E ainda tem que colocar as races.
-#     print(f"params: {identifier, level, iv, ev, nature}") #pqp que código merda, vou reescrever isso com certeza.
-#     if isinstance(identifier, int):
-#         if not 0 < identifier <= dexlimit:
-#             print(f"identifier está fora do limite da dex")
-#             return
-#     elif isinstance(identifier, str):
-#         if not pokedex.pokedex_dict[identifier]:
-#             print(f"pokemon não existe na dex")
-#             return
-#         if 0 < level <= 100 and nature in allnatures and isinstance(iv, list) and isinstance(ev, list) and len(iv) == 6 and len(ev) == 6:
-#             validiv = 0
-
-#             for i in iv:
-#                 if isinstance(i, int) and 0 <= i <= 31:
-#                     validiv += 1
-
-#             if validiv == 6:
-#                 validev = 0
-#                 for i in ev:
-#                     if isinstance(i, int) and 0 <= i <= 255:
-#                         validev += 1
-#                     if validev == 6:
-#                         if 0 <= sum(ev) <= 255:
-#                             return True
-#                         else:
-#                             print("ev's inválidos2")
-#                     else:
-#                         print("ev's inválidos")
-#             else: 
-#                 print("IV's inválidos.")
-#         else: 
-#             print("bloco falhou")
-#     else: 
-#         print("erro no identifier")
-#         return False #esse código tá meio ruim, depois eu ajusto.
-#     print("deu tudo errado")
-#     return False
                     
 def import_pk_id(idorname): #eu poderia colocar isso direto no createpk.
     if isinstance(idorname, str):
