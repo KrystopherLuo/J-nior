@@ -67,3 +67,10 @@ if validate(A) and validate(M) and 0 < A + M <= 50:
     print("S")
 else:
     print("N")
+
+test_dict = {
+    "ameixa" : 10,
+    "abacate" : 12,
+}
+
+print(test_dict.items())

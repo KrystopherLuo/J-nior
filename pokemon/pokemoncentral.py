@@ -164,7 +164,7 @@ def create_pk(raceid=random.randint(1, dexlimit), level=random.randint(1, 100), 
         print("pokemon inválido")
         print(import_pk_id(raceid), level, iv, ev, nature)
 
-def create_random_pk(): #agora isso é obsoleto porque o createpk faz essa aleatoriedade sozinho.
+def create_wild_pk(): #agora isso é obsoleto porque o createpk faz essa aleatoriedade sozinho. Mas vai ser importante porque esse que vai receber as zones
     random_pk = create_pk(*create_random_params())
     random_pk.update_stats()
     return random_pk

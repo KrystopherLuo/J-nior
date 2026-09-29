@@ -1,8 +1,7 @@
+import glob
+
 from battle import battle
 from pokemoncentral import create_random_pk, create_pk #esses vão permancer, deixei até separado.
-
-#from IA_controlers.randomNPC import IAGenericController
-#from playercontroller import PlayerController
 
 #from trainer import Trainer
 from trainer import Player, Trainer
@@ -18,18 +17,8 @@ class Game:
 
         }
 
-    #def create_trainer(self, nick, controller): #starter
-    #    if not nick in self.active_players:
-    #        self.active_players[nick] = Trainer(nick, self.battlecentral, self.pokemoncentral, controller)
-
-    #        #player.select_starter()
-
-    #        return self.active_players[nick]
-
     def wild_battle(self, player):
-        #input escola sua zona e blablabla, talvez o player devesse ficar aqui.
-        
-        battle(player, create_pk()) #createrandom deveria receber a zone
+        battle(player, create_pk())
 
     def start(self): # o jogo tem que rodar aqui.
 
@@ -50,7 +39,7 @@ class Game:
             "wild" : self.wild_battle
         }
 
-        self.wild_battle(player)
+        #self.wild_battle(player)
 
         while False:
             command = input("digite um comando: ")
@@ -70,3 +59,8 @@ class Game:
     
 game = Game()
 game.start()
+
+globals_dict = globals().copy()
+
+for key, item in globals_dict.items():
+    print(f"{key} : {item}")
